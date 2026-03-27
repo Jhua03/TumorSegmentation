@@ -1,0 +1,11 @@
+function out = preprocessImage(img)
+    
+    % Gaussian filter
+    out = imgaussfilt(img, 1); 
+
+    % Adaptive histogram equalization
+    out = adapthisteq(img); % Give result of almost everything but excluding the tumor
+
+    % Morphological f
+
+end

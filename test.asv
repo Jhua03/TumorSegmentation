@@ -1,0 +1,67 @@
+clear all;
+close all;
+
+width = 256; % Replace with image width
+height = 256; % Replace with image height
+filename = 'Bernie1.pgm'; % Replace with your file name
+
+% ---- Reading the PGM File ----
+% Open the file for reading
+fileID = fopen(filename, 'r');
+if fileID == -1
+    error('Cannot open file for reading: %s', filename);
+end
+
+% Read the PGM header
+magicNumber = fscanf(fileID, '%s', 1); % Read the magic number
+if ~strcmp(magicNumber, 'P5')
+    error('Unsupported format: Only P5 binary PGM is supported.');
+end
+
+% Skip comments
+char = fscanf(fileID, '%c', 1);
+while char == '#'
+    fgets(fileID); % Skip the comment line
+    char = fscanf(fileID, '%c', 1);
+end
+fseek(fileID, -1, 'cof'); % Rewind one character
+
+% Read width, height, and maximum gray value
+maxVal = fscanf(fileID, '%d', 1);
+fread(fileID, 1, 'uint8'); % Skip a single whitespace after maxVal
+
+
+% Read the raw pixel data
+pixelData = fread(fileID, width * height, 'uint8');
+
+% Close the file
+fclose(fileID);
+
+% Reshape the pixel data into a 2D matrix
+imageMatrix = reshape(pixelData, [width, height]);
+
+% Display the image
+imshow(imageMatrix, []);
+title('Loaded Image');
+
+% ---- Writing the PGM File ----
+outputFilename = 'Bernie1_out.pgm'; % Replace with output file name
+
+% Open the file for writing
+fileID = fopen(outputFilename, 'wb');
+if fileID == -1
+    error('Cannot open file for writing: %s', outputFilename);
+end
+
+% Write the PGM header
+fprintf(fileID, 'P5\n'); % Magic number
+fprintf(fileID, '%d %d\n', size(imageMatrix, 2), size(imageMatrix, 1)); % Width, height
+fprintf(fileID, '%d\n', maxVal); % Maximum gray value
+
+% Write the pixel data
+fwrite(fileID, imageMatrix', 'uint8'); % Transpose for row-major order
+
+% Close the file
+fclose(fileID);
+
+disp(['Image written to ', outputFilename]);
